@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swinburne Hospital EMR — Ward 4B (20-Bed Inpatient Clinical Simulation)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Swinburne Hospital design system tokens & clinical flowsheet styling */
+    :root {
+      --swinburne-crimson: #E4002B;
+      --swinburne-crimson-deep: #C8102E;
+      --swinburne-crimson-dark: #9E0922;
+      --swinburne-charcoal: #1E242B;
+      --swinburne-slate: #2C353F;
+      --swinburne-surface: #F4F6F8;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--swinburne-surface);
+      color: var(--swinburne-charcoal);
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bg-swinburne-crimson {
+      background-color: var(--swinburne-crimson);
+    }
+
+    .bg-swinburne-crimson-deep {
+      background-color: var(--swinburne-crimson-deep);
+    }
+
+    .hover\:bg-swinburne-crimson-dark:hover {
+      background-color: var(--swinburne-crimson-dark);
+    }
+
+    .text-swinburne-crimson {
+      color: var(--swinburne-crimson);
+    }
+
+    .border-swinburne-crimson {
+      border-color: var(--swinburne-crimson);
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #e5e7eb;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #9ca3af;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6b7280;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#E4002B] selection:text-white">
+
+  <!-- Simulated Clinical Training Banner -->
+  <div id="simulation-banner" class="bg-[#1E242B] text-slate-100 px-3 sm:px-6 py-2 text-xs border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 no-print">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#E4002B] text-white">
+        Swinburne Simulation / Education
+      </span>
+      <span class="text-slate-200">
+        <strong>Swinburne Hospital — Ward 4B Inpatient EMR</strong> • Synthetic clinical training environment for Enrolled Nurses (EN), RNs, Medical &amp; Allied Health. Not for real patient care.
+      </span>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <span id="live-clock" class="font-mono-num bg-slate-800 text-rose-200 px-2.5 py-0.5 rounded-md border border-slate-700">
+        Loading ward clock...
+      </span>
+      <button
+        type="button"
+        id="btn-reset-demo"
+        class="px-2.5 py-1 rounded-md bg-[#2C353F] hover:bg-[#E4002B] text-white font-semibold border border-slate-600 transition cursor-pointer"
+        title="Reset all 20 patients back to initial baseline simulation data"
+      >
+        Reset Ward Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Swinburne Hospital Top Clinical Header -->
+  <header class="bg-[#1E242B] text-white border-b-4 border-[#E4002B] sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Swinburne Hospital Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#E4002B] flex items-center justify-center shrink-0 shadow border border-white/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">Swinburne Hospital</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#E4002B] text-white font-bold uppercase tracking-wider">
+              Ward 4B • 20 Beds
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">
+            Digital Electronic Medical Record • Enrolled Nurse (EN) MAR, Notes, Vitals/BSL, ADL &amp; Falls Risk
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: View Switcher + Active Enrolled Nurse / Clinician Context -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <nav class="flex items-center bg-[#2C353F] p-1 rounded-xl border border-slate-600/70">
+          <button
+            type="button"
+            id="nav-census"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 bg-[#E4002B] text-white"
+          >
+            <span>Ward Census (20)</span>
+          </button>
+          <button
+            type="button"
+            id="nav-chart"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 text-slate-200 hover:text-white"
+          >
+            <span>Active Patient Chart</span>
+          </button>
+        </nav>
+
+        <!-- Active EN / Clinician Selector & Credentials -->
+        <div class="flex flex-wrap items-center gap-2 bg-[#2C353F] border border-slate-600/80 rounded-xl px-3 py-1.5">
+          <span class="text-[11px] text-slate-300 font-semibold">Clinician:</span>
+          <select id="active-clinician-select" class="bg-[#1E242B] text-xs font-semibold text-white border border-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-[#E4002B] cursor-pointer">
+            <option value="Jordan Taylor, EN" data-role="EN" data-endorsed="true" data-reg="NMW0002481920" selected>Jordan Taylor, EN (Med Endorsed)</option>
+            <option value="Maya Patel, EN" data-role="EN" data-endorsed="false" data-reg="NMW0002791104">Maya Patel, EN (General — Co-Sign Req)</option>
+            <option value="Chloe Bennett, RN" data-role="RN" data-endorsed="true" data-reg="NMW0001984412">Chloe Bennett, RN (Div 1 / Supervisor)</option>
+            <option value="Dr. Marcus Reid, RMO" data-role="Medical" data-endorsed="true" data-reg="MED0001844029">Dr. Marcus Reid, RMO (Medical)</option>
+            <option value="Liam Gallagher, PT" data-role="Physiotherapy" data-endorsed="false" data-reg="AHP0001420911">Liam Gallagher, PT (Physiotherapy)</option>
+            <option value="Priya Nair, OT" data-role="Occupational Therapy" data-endorsed="false" data-reg="AHP0001593822">Priya Nair, OT (Occupational Therapy)</option>
+            <option value="Hannah Brooks, SP" data-role="Speech Pathology" data-endorsed="false" data-reg="AHP0001672044">Hannah Brooks, SP (Speech Pathology)</option>
+            <option value="David Chen, APD" data-role="Dietetics" data-endorsed="false" data-reg="AHP0001733901">David Chen, APD (Dietetics)</option>
+            <option value="Claire Donovan, MSW" data-role="Social Work" data-endorsed="false" data-reg="AHP0001882015">Claire Donovan, MSW (Social Work)</option>
+          </select>
+
+          <input
+            type="text"
+            id="active-clinician-reg"
+            value="NMW0002481920"
+            placeholder="EN/AHPRA ID"
+            title="Clinician Registration / Credential Number"
+            class="w-28 sm:w-32 px-2 py-1 text-xs font-mono-num bg-[#1E242B] text-rose-100 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E4002B]"
+          />
+
+          <span id="header-endorsement-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-200 border border-emerald-400/50">
+            Medication Endorsed EN
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== WARD CENSUS OVERVIEW (20 BEDS: W01-W20) ==================== -->
+    <section id="view-census" class="space-y-5">
+      <!-- Ward KPI Summary Cards -->
+      <div id="ward-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Search & Clinical Filter Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-lg">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              id="census-search"
+              placeholder="Search bed (W01–W20), patient name, MRN, diagnosis, allergy, med..."
+              class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E4002B] focus:bg-white"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Filter:</span>
+            <button type="button" data-filter="all" class="census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E242B] text-white cursor-pointer">
+              All 20 Beds
+            </button>
+            <button type="button" data-filter="meds-due" class="census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Due / Overdue Meds
+            </button>
+            <button type="button" data-filter="high-falls" class="census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              High Falls Risk
+            </button>
+            <button type="button" data-filter="bsl-vitals-alert" class="census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              BSL / Vitals Alert
+            </button>
+            <button type="button" data-filter="allergy-alert" class="census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              Allergy Alerts
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 20-Bed Ward Grid -->
+      <div id="ward-census-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Populated dynamically with W01–W20 -->
+      </div>
+    </section>
+
+    <!-- ==================== PATIENT CHART WORKSPACE ==================== -->
+    <section id="view-chart" class="hidden space-y-4">
+      <!-- Top Bar: Back to Ward Census + Quick 20-Bed Jump Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm no-print">
+        <button
+          type="button"
+          id="btn-back-to-census"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#E4002B] hover:text-[#9E0922] cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Back to Swinburne Ward 4B Census (W01–W20)</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <label for="quick-bed-switcher" class="text-xs font-semibold text-slate-600">Select Bed:</label>
+          <select id="quick-bed-switcher" class="text-xs sm:text-sm font-semibold bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#E4002B] cursor-pointer">
+            <!-- Populated with W01–W20 -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Persistent Clinical Patient Header Banner -->
+      <div id="patient-persistent-header" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Clinical Module Tabs -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-1.5 flex flex-wrap gap-1.5 no-print" id="chart-tabs">
+        <button type="button" data-tab="mar" class="chart-tab-btn flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-[#E4002B] text-white">
+          💊 Medication Chart (EN MAR)
+        </button>
+        <button type="button" data-tab="notes" class="chart-tab-btn flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+          📝 Admission &amp; Progress Notes
+        </button>
+        <button type="button" data-tab="vitals-bsl" class="chart-tab-btn flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+          🩺 Vital Signs &amp; BSL
+        </button>
+        <button type="button" data-tab="assessments" class="chart-tab-btn flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100">
+          🦺 ADL &amp; Falls Risk
+        </button>
+      </div>
+
+      <!-- Active Tab Panel -->
+      <div id="chart-tab-content" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ENROLLED NURSE MEDICATION SIGN-OFF MODAL ==================== -->
+  <div id="mar-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 bg-[#1E242B] text-white border-b-4 border-[#E4002B] flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider font-bold text-rose-300">Swinburne Hospital • Enrolled Nurse MAR Sign-Off</span>
+          <h3 id="mar-modal-title" class="text-base sm:text-lg font-bold mt-0.5">Medication Name</h3>
+        </div>
+        <button type="button" id="mar-modal-close" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="mar-signoff-form" class="p-5 space-y-4">
+        <div id="mar-modal-allergy-warning" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-xs sm:text-sm">
+          <!-- Allergy alert banner -->
+        </div>
+
+        <div id="mar-modal-med-summary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1">
+          <!-- Medication details -->
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Administration Status</label>
+            <select id="mar-action-status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none">
+              <option value="Given">Given (Administered)</option>
+              <option value="Withheld">Withheld (Clinical Hold)</option>
+              <option value="Refused">Refused by Patient</option>
+              <option value="Due">Due (Reset to Pending)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Administration Time</label>
+            <input type="text" id="mar-admin-time" required class="w-full px-3 py-2 text-sm font-mono-num border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Enrolled Nurse Endorsement & Co-Signature Governance -->
+        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#9E0922]">Enrolled Nurse (EN) Scope &amp; Co-Sign</span>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-900 cursor-pointer">
+              <input type="checkbox" id="mar-en-endorsed" checked class="rounded text-[#E4002B] focus:ring-[#E4002B]" />
+              <span>Medication Endorsed EN</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Enrolled Nurse / Clinician Name</label>
+              <input type="text" id="mar-clinician-name" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">RN / Endorsed Supervisor Co-Sign</label>
+              <input type="text" id="mar-cosign-name" placeholder="e.g., Chloe Bennett, RN (or N/A)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Route-Specific Site / Verification -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <label id="mar-site-label" class="block text-xs font-bold text-slate-900">Administration Site / Check</label>
+          <select id="mar-site-select" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Clinical Notes / Withhold Reason / Observation</label>
+          <textarea id="mar-notes" rows="2" placeholder="e.g., EN signed & administered; IV patent & flushed; or withhold reason..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+          <button type="button" id="mar-cancel-btn" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-[#E4002B] hover:bg-[#9E0922] shadow-sm cursor-pointer">
+            EN Sign &amp; Save MAR
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== INLINE CLINICAL JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "swinburne_hospital_emr_20beds_v2";
+
+      // -----------------------------------------------------------------------
+      // 1. COMPREHENSIVE 20-PATIENT DATASET (BEDS W01 TO W20)
+      // -----------------------------------------------------------------------
+      function createInitialPatients() {
+        const templates = [
+          {
+            id: "W01", name: "Arthur Pendelton", dob: "1944-03-14", age: 82, sex: "M", mrn: "MRN-408219",
+            team: "Dr. S. Patel (Acute Geriatrics)", codeStatus: "NFR (Ward Care)",
+            allergies: ["Penicillins (Anaphylaxis)", "Codeine (Hypotension & Nausea)"],
+            weightKg: 68.4, heightCm: 173, bslAlert: false,
+            primaryDiagnosis: "Community-Acquired Pneumonia & Decompensated Heart Failure",
+            admissionSummary: {
+              presentingComplaint: "3-day history of productive cough, dyspnoea on minimal exertion, and bilateral ankle oedema.",
+              admissionHistory: "82yo male brought in via ambulance after worsening shortness of breath at home. No chest pain; reduced oral intake for 48 hours. HFrEF (LVEF 35%), AF, T2DM (held), CKD Stage 3b.",
+              baselineStatus: "Lives with spouse in single-level home; mobilises with 4-wheel walker (4WW); twice-weekly council home help.",
+              admittingClinician: "Dr. M. Reid, RMO", timestamp: "2026-11-29 14:20",
+              plan: "1. IV Ceftriaxone + PO Doxycycline (penicillin-allergic CAP pathway). 2. IV Furosemide diuresis & 1.5L/day fluid restriction. 3. PT & OT review."
+            },
+            medications: [
+              { id: "W01-M1", name: "Ceftriaxone", dose: "1 g", route: "IV", schedule: "08:00 / 20:00 (q12h)", type: "Regular", status: "Due", dueTime: "20:00", instructions: "Infuse over 30 min via patent peripheral IV; verify allergy prior.", history: [{ time: "2026-12-02 08:05", status: "Given", site: "Left Forearm IV (20G, patent)", clinician: "Jordan Taylor, EN", regId: "NMW0002481920", endorsed: true, coSign: "Chloe Bennett, RN", notes: "Infused over 30m; nil reaction." }] },
+              { id: "W01-M2", name: "Furosemide", dose: "40 mg", route: "IV", schedule: "08:00 / 18:00", type: "Regular", status: "Overdue", dueTime: "18:00", instructions: "Slow IV push over 2 minutes; check BP & urine output.", history: [{ time: "2026-12-02 08:02", status: "Given", site: "Left Forearm IV (20G, patent)", clinician: "Jordan Taylor, EN", regId: "NMW0002481920", endorsed: true, coSign: "Chloe Bennett, RN", notes: "Good diuresis 900 mL." }] },
+              { id: "W01-M3", name: "Enoxaparin", dose: "40 mg", route: "SC", schedule: "20:00 Daily", type: "Regular", status: "Due", dueTime: "20:00", instructions: "Subcutaneous abdominal wall VTE prophylaxis; rotate sites.", history: [] },
+              { id: "W01-M4", name: "Paracetamol", dose: "1 g", route: "PO", schedule: "06:00 / 12:00 / 18:00 / 00:00", type: "Regular", status: "Given", dueTime: "12:00", instructions: "Swallow with water; max 4g/24h.", history: [{ time: "2026-12-02 11:58", status: "Given", site: "Oral (PO)", clinician: "Jordan Taylor, EN", regId: "NMW0002481920", endorsed: true, coSign: "", notes: "Afebrile 36.8°C." }] },
+              { id: "W01-M5", name: "Metoclopramide", dose: "10 mg", route: "IM", schedule: "q6h PRN (Nausea)", type: "PRN", status: "Due", dueTime: "PRN", instructions: "Deep IM injection into deltoid or ventrogluteal site.", history: [] }
+            ],
+            progressNotes: [
+              { id: "W01-PN1", discipline: "Medical", category: "Ward Round", author: "Dr. M. Reid, RMO", timestamp: "2026-12-02 09:30", content: "S: Less dyspnoeic at rest; mild productive cough.\nO: HR 84 irreg, BP 118/68, RR 20, SpO2 94% on 2L NP, Temp 36.8°C. Bibasal crackles improving.\nA: CAP & HF fluid overload responding to diuresis and antibiotics.\nP: Continue IV Ceftriaxone & Furosemide; 1.5L fluid restriction." },
+              { id: "W01-PN2", discipline: "Physiotherapy", category: "Allied Health Assessment", author: "Liam Gallagher, PT", timestamp: "2026-12-02 10:45", content: "S: Fatigued easily on standing.\nO: Bedside transfers SOE -> min assist x1; walked 15m in room with 4WW and supervision (SpO2 90% on 2L NP, settled with rest).\nA: Reduced exercise tolerance and acute deconditioning.\nP: Keep SpO2 >=92% during mobility; daily short walks and breathing exercises." },
+              { id: "W01-PN3", discipline: "Occupational Therapy", category: "Allied Health Assessment", author: "Priya Nair, OT", timestamp: "2026-12-02 11:15", content: "O: Assessed morning personal care pacing; seated shower/dressing with rest breaks.\nP: Energy conservation strategies and 4WW/shower chair safety reinforced." }
+            ],
+            vitals: [
+              { time: "2026-12-02 08:00", hr: 88, sbp: 122, dbp: 72, rr: 21, spo2: 93, o2: "2L NP", temp: 37.0, pain: 1, avpu: "Alert" },
+              { time: "2026-12-02 11:30", hr: 82, sbp: 116, dbp: 68, rr: 19, spo2: 95, o2: "2L NP", temp: 36.8, pain: 0, avpu: "Alert" }
+            ],
+            bslLogs: [
+              { time: "2026-12-02 07:30", mmol: 6.4, context: "Fasting", action: "Routine morning BSL; within target 4.0–10.0 mmol/L." }
+            ],
+            adl: {
+              updatedAt: "2026-12-02 11:15", assessor: "Priya Nair, OT",
+              mobility: "Supervision (4WW)", transfers: "Supervision", bathing: "Assist x1",
+              dressing: "Assist x1", toileting: "Supervision", feeding: "Independent",
+              continence: "Occasional Nocturia", aid: "4-Wheel Walker (4WW) + Shower Chair",
+              scoreSummary: "Moderate Assistance (Requires pacing & rest breaks)",
+              notes: "Requires seated rest breaks during morning hygiene/dressing due to dyspnoea."
+            },
+            fallsRisk: {
+              level: "High", score: 14, updatedAt: "2026-12-02 11:15", assessor: "Jordan Taylor, EN",
+              historyOfFalls: "Fall at home within past 3 months",
+              gaitMobility: "4WW mobility with exertional dyspnoea",
+              cognitionMedications: "Diuretic therapy & nocturia",
+              factors: ["Fall in past 3 months", "4WW mobility / dyspnoea", "Diuretic therapy", "Nocturia"],
+              interventions: ["Bed in lowest position", "Call bell within reach", "Non-slip footwear", "Supervision to bathroom", "Falls alert wristband & bed sign"]
+            }
+          },
+          {
+            id: "W02", name: "Mei-Ling Zhou", dob: "1969-08-22", age: 57, sex: "F", mrn: "MRN-408302",
+            team: "Dr. A. Kovacs (General Medicine / Endo)", codeStatus: "Full Resuscitation",
+            allergies: ["NKDA (No Known Drug Allergies)"],
+            weightKg: 76.0, heightCm: 162, bslAlert: true,
+            primaryDiagnosis: "Acute Pyelonephritis & Uncontrolled Type 2 Diabetes",
+            admissionSummary: {
+              presentingComplaint: "Left flank pain, rigors, dysuria, and blood glucose readings up to 19.4 mmol/L.",
+              admissionHistory: "57yo female with T2DM on basal-bolus insulin presenting with acute left pyelonephritis and stress hyperglycaemia. Ketones negative.",
+              baselineStatus: "Part-time library assistant; independent with all ADLs; non-smoker.",
+              admittingClinician: "Dr. M. Reid, RMO", timestamp: "2026-11-29 19:45",
+              plan: "1. IV Ceftriaxone 1g daily. 2. Basal-bolus insulin + pre-meal BSL checks. 3. Dietetics review."
+            },
+            medications: [
+              { id: "W02-M1", name: "Insulin Aspart", dose: "8 units", route: "SC", schedule: "Pre-Meals (08:00 / 12:00 / 18:00)", type: "Regular", status: "Due", dueTime: "18:00", instructions: "Subcutaneous abdomen within 15 min of meal; check BSL prior.", history: [{ time: "2026-12-02 08:00", status: "Given", site: "Abdomen — Right Periumbilical (SC)", clinician: "Jordan Taylor, EN", regId: "NMW0002481920", endorsed: true, coSign: "Chloe Bennett, RN", notes: "Pre-breakfast BSL 14.8 mmol/L." }] },
+              { id: "W02-M2", name: "Insulin Glargine", dose: "24 units", route: "SC", schedule: "21:00 Daily", type: "Regular", status: "Due", dueTime: "21:00", instructions: "Long-acting basal insulin SC; rotate site.", history: [] },
+              { id: "W02-M3", name: "Ceftriaxone", dose: "1 g", route: "IV", schedule: "09:00 Daily", type: "Regular", status: "Given", dueTime: "09:00", instructions: "IV over 30 min via right hand cannula.", history: [{ time: "2026-12-02 09:05", status: "Given", site: "Right Dorsal Hand IV (22G, patent)", clinician: "Jordan Taylor, EN", regId: "NMW0002481920", endorsed: true, coSign: "Chloe Bennett, RN", notes: "Infused cleanly." }] },
+              { id: "W02-M4", name: "Metformin XR", dose: "1000 mg", route: "PO", schedule: "18:00 With Dinner", type: "Regular", status: "Withheld", dueTime: "18:00", instructions: "Hold during acute illness / infection.", history: [{ time: "2026-12-02 09:40", status: "Withheld", site: "Oral (PO)", clinician: "Dr. M. Reid, RMO", regId: "MED0001844029", endorsed: true, coSign: "", notes: "Temporarily withheld during acute pyelonephritis." }] },
+              { id: "W02-M5", name: "Tramadol", dose: "50 mg", route: "IM", schedule: "q6h PRN (Severe Flank Pain)", type: "PRN", status: "Due", dueTime: "PRN", instructions: "IM injection into deltoid/ventrogluteal muscle if severe pain.", history: [] }
+            ],
+            progressNotes: [
+              { id: "W02-PN1", discipline: "Medical", category: "Ward Round", author: "Dr. M. Reid, RMO", timestamp: "2026-12-02 10:00", content: "S: Left flank pain easing; no further rigors.\nO: HR 82, BP 130/78, RR 16, SpO2 98% RA, Temp 37.1°C. Morning BSL 14.8 mmol/L; ketones 0.2 mmol/L.\nA: Left pyelonephritis improving; stress hyperglycaemia.\nP: Continue IV Ceftriaxone & bolus insulin; monitor BSL closely." },
+              { id: "W02-PN2", discipline: "Dietetics", category: "Allied Health Assessment", author: "David Chen, APD", timestamp: "2026-12-02 11:20", content: "O: Consistent carbohydrate ward menu (~45–60g CHO per meal) ordered; oral hydration encouraged.\nP: Provide diabetes dietary education once glycaemia stabilises." }
+            ],
+            vitals: [
+              { time: "2026-12-02 08:00", hr: 88, sbp: 134, dbp: 80, rr: 17, spo2: 98, o2: "Room Air", temp: 37.3, pain: 2, avpu: "Alert" },
+              { time: "2026-12-02 11:30", hr: 80, sbp: 128, dbp: 76, rr: 16, spo2: 99, o2: "Room Air", temp: 37.0, pain: 1, avpu: "Alert" }
+            ],
+            bslLogs: [
+              { time: "2026-12-02 07:45", mmol: 14.8, context: "Fasting", action: "Elevated fasting BSL; bolus insulin given pre-breakfast." },
+              { time: "2026-12-02 11:30", mmol: 12.6, context: "Mid-Morning", action: "Trending downward; recheck pre-lunch." }
+            ],
+            adl: {
+              updatedAt: "2026-12-02 09:00", assessor: "Jordan Taylor, EN",
+              mobility: "Independent", transfers: "Independent", bathing: "Independent",
+              dressing: "Independent", toileting: "Independent", feeding: "Independent",
+              continence: "Continent", aid: "None",
+              scoreSummary: "Independent (Baseline Functional)",
+              notes: "Independent with all ADLs; mild left flank discomfort on sudden movement."
+            },
+            fallsRisk: {
+              level: "Low", score: 3, updatedAt: "2026-12-02 09:00", assessor: "Jordan Taylor, EN",
+              historyOfFalls: "No falls in past 12 months",
+              gaitMobility: "Steady unassisted gait",
+              cognitionMedications: "Alert; insulin therapy (monitor for lows)",
+              factors: ["Mild post-pyrexia fatigue"],
+              interventions: ["Call bell within reach", "Non-slip footwear"]
+            }
+          }
+        ];
+
+        // Generate beds W03 through W20 with rich, distinct clinical profiles
+        const extraSpecs = [
+          { id: "W03", name: "Gavin O'Connor", dob: "1958-11-04", age: 68, sex: "M", mrn: "MRN-408355", dx: "Acute Exacerbation of COPD", allergy: ["Sulfonamides (Rash)", "Aspirin (Bronchospasm)"], wt: 81.2, ht: 177, bslAlert: false, falls: "Moderate", score: 7, mob: "Independent", hr: 86, sbp: 134, dbp: 80, rr: 20, spo2: 91, o2: "1.5L NP", temp: 36.7, bsl: 8.6, medPo: "Prednisolone 50 mg", medSc: "Heparin 5000u", medIv: "Hydrocortisone 100 mg (PRN)", medIm: "Adrenaline 0.5 mg (Anaphylaxis PRN)", ahDisc: "Physiotherapy", ahAuthor: "Liam Gallagher, PT", ahNote: "Practised ACBT and sputum clearance; SpO2 90–91% on 1.5L NP (target 88–92%)." },
+          { id: "W04", name: "Beatrice Holloway", dob: "1939-01-19", age: 87, sex: "F", mrn: "MRN-408412", dx: "Left Pubic Ramus Fracture & Delirium", allergy: ["Trimethoprim (Fixed Drug Eruption)"], wt: 54.0, ht: 158, bslAlert: false, falls: "High", score: 18, mob: "Assist x1 (4WW)", hr: 78, sbp: 124, dbp: 68, rr: 17, spo2: 97, o2: "Room Air", temp: 36.6, bsl: 5.5, medPo: "Paracetamol 1 g", medSc: "Enoxaparin 20 mg", medIv: "Cefazolin 1 g (PRN)", medIm: "Metoclopramide 10 mg (PRN)", ahDisc: "Occupational Therapy", ahAuthor: "Priya Nair, OT", ahNote: "4AT delirium screen 5/12; visual orientation aids and calm reorientation in place." },
+          { id: "W05", name: "Tariq Al-Mansoor", dob: "1975-05-29", age: 51, sex: "M", mrn: "MRN-408489", dx: "Acute Diverticulitis & Dehydration", allergy: ["Metronidazole (Severe Flushing)"], wt: 89.0, ht: 179, bslAlert: false, falls: "Low", score: 2, mob: "Independent", hr: 76, sbp: 126, dbp: 76, rr: 16, spo2: 99, o2: "Room Air", temp: 36.9, bsl: 5.8, medPo: "Paracetamol 1 g (PRN)", medSc: "Enoxaparin 40 mg", medIv: "Sodium Chloride 0.9% 1000 mL", medIm: "Hyoscine Butylbromide 20 mg (PRN)", ahDisc: "Dietetics", ahAuthor: "David Chen, APD", ahNote: "Stepping up from clear fluids to low-residue soft diet as LLQ pain settles." },
+          { id: "W06", name: "Eleanor Vance", dob: "1949-07-11", age: 77, sex: "F", mrn: "MRN-408530", dx: "Right MCA Lacunar Stroke & Dysphagia", allergy: ["Ciprofloxacin"], wt: 63.5, ht: 164, bslAlert: true, falls: "Moderate", score: 8, mob: "Supervision", hr: 74, sbp: 138, dbp: 78, rr: 16, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 11.4, medPo: "Aspirin 100 mg (Thickened Fluid)", medSc: "Enoxaparin 40 mg", medIv: "Ondansetron 4 mg (PRN)", medIm: "Haloperidol 2.5 mg (Restricted)", ahDisc: "Speech Pathology", ahAuthor: "Hannah Brooks, SP", ahNote: "IDDSI Level 2 mildly thick fluids & Level 5 minced/moist diet; upright 90° for meals." },
+          { id: "W07", name: "Callum MacLeod", dob: "1963-12-03", age: 62, sex: "M", mrn: "MRN-408601", dx: "Left Lower Limb Cellulitis", allergy: ["Amoxicillin (Maculopapular Rash)"], wt: 78.5, ht: 175, bslAlert: false, falls: "Low", score: 3, mob: "Independent", hr: 76, sbp: 130, dbp: 78, rr: 16, spo2: 98, o2: "Room Air", temp: 36.8, bsl: 5.4, medPo: "Paracetamol 1 g (PRN)", medSc: "Enoxaparin 40 mg", medIv: "Cefazolin 2 g", medIm: "Oxycodone 5 mg (PRN)", ahDisc: "Physiotherapy", ahAuthor: "Liam Gallagher, PT", ahNote: "Leg elevation education provided; erythema receding inside marked ink border." },
+          { id: "W08", name: "Nadia Kowalski", dob: "1952-02-18", age: 74, sex: "F", mrn: "MRN-408674", dx: "Iron-Deficiency Anaemia Post-GI Bleed", allergy: ["Ibuprofen (AKI / Gastritis)"], wt: 66.0, ht: 165, bslAlert: false, falls: "Moderate", score: 9, mob: "Supervision", hr: 80, sbp: 122, dbp: 72, rr: 16, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 5.2, medPo: "Amlodipine 5 mg", medSc: "Dalteparin 2500 units", medIv: "Pantoprazole 40 mg", medIm: "Ondansetron 4 mg (PRN)", ahDisc: "Dietetics", ahAuthor: "David Chen, APD", ahNote: "Iron-rich nutrition plan discussed alongside post-endoscopy GI recovery." },
+          { id: "W09", name: "Samuel Mensah", dob: "1966-09-27", age: 60, sex: "M", mrn: "MRN-408719", dx: "Hypertensive Urgency & Mild AKI", allergy: ["NKDA (No Known Drug Allergies)"], wt: 94.5, ht: 181, bslAlert: false, falls: "Low", score: 2, mob: "Independent", hr: 72, sbp: 152, dbp: 86, rr: 16, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 5.9, medPo: "Amlodipine 10 mg", medSc: "Enoxaparin 40 mg", medIv: "Hydralazine 10 mg (PRN)", medIm: "Paracetamol 1 g (PRN)", ahDisc: "Social Work", ahAuthor: "Claire Donovan, MSW", ahNote: "Reviewed sick leave / return-to-work medical clearance and medication adherence supports." },
+          { id: "W10", name: "Dorothy Finch", dob: "1941-04-08", age: 85, sex: "F", mrn: "MRN-408798", dx: "Urosepsis & Hypoglycaemic Episode", allergy: ["Clarithromycin"], wt: 58.2, ht: 160, bslAlert: true, falls: "High", score: 15, mob: "Supervision (4WW)", hr: 80, sbp: 124, dbp: 70, rr: 17, spo2: 97, o2: "Room Air", temp: 37.0, bsl: 3.9, medPo: "Paracetamol 1 g (PRN)", medSc: "Enoxaparin 20 mg", medIv: "Ceftriaxone 1 g", medIm: "Glucagon 1 mg (Hypo Rescue PRN)", ahDisc: "Occupational Therapy", ahAuthor: "Priya Nair, OT", ahNote: "RACF discharge checklist initiated; 4WW transfers safe with supervision." },
+          { id: "W11", name: "Kenneth Burgess", dob: "1955-10-12", age: 71, sex: "M", mrn: "MRN-408840", dx: "Parkinson's Disease — 'Off' Episodes", allergy: ["Haloperidol (Acute Dystonia)"], wt: 74.0, ht: 172, bslAlert: false, falls: "High", score: 16, mob: "Supervision (4WW)", hr: 76, sbp: 118, dbp: 70, rr: 16, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 5.3, medPo: "Levodopa/Benserazide 100/25 mg", medSc: "Enoxaparin 40 mg", medIv: "Sodium Chloride 0.9% 500 mL", medIm: "Benztropine 2 mg (Dystonia PRN)", ahDisc: "Physiotherapy", ahAuthor: "Liam Gallagher, PT", ahNote: "Assessed during 'on' window; visual floor cues and step-through turns practised." },
+          { id: "W12", name: "Miriam Castellanos", dob: "1961-06-17", age: 65, sex: "F", mrn: "MRN-408912", dx: "Acute Cholangitis (Post-ERCP Stent)", allergy: ["Codeine (Constipation & Nausea)"], wt: 71.0, ht: 163, bslAlert: false, falls: "Low", score: 2, mob: "Independent", hr: 74, sbp: 128, dbp: 74, rr: 15, spo2: 99, o2: "Room Air", temp: 36.7, bsl: 5.6, medPo: "Paracetamol 1 g (PRN)", medSc: "Enoxaparin 40 mg", medIv: "Ceftriaxone 1 g", medIm: "Morphine 2.5 mg (PRN)", ahDisc: "Dietetics", ahAuthor: "David Chen, APD", ahNote: "Low-fat ward diet tolerated without nausea post-ERCP." },
+          { id: "W13", name: "Rajesh Subramanian", dob: "1950-09-02", age: 76, sex: "M", mrn: "MRN-408965", dx: "Decompensated Heart Failure & T2DM", allergy: ["NKDA (No Known Drug Allergies)"], wt: 72.8, ht: 170, bslAlert: true, falls: "Moderate", score: 8, mob: "Supervision (4WW)", hr: 72, sbp: 116, dbp: 66, rr: 16, spo2: 96, o2: "1L NP", temp: 36.7, bsl: 11.8, medPo: "Bisoprolol 5 mg", medSc: "Insulin Glargine 18 units", medIv: "Furosemide 40 mg", medIm: "Metoclopramide 10 mg (PRN)", ahDisc: "Social Work", ahAuthor: "Claire Donovan, MSW", ahNote: "Spouse involved in fluid restriction (1.5L/day) and medication education." },
+          { id: "W14", name: "Hazel Whitaker", dob: "1946-12-21", age: 79, sex: "F", mrn: "MRN-409011", dx: "Influenza A Pneumonia", allergy: ["Vancomycin (Infusion Flushing)"], wt: 59.5, ht: 161, bslAlert: false, falls: "Moderate", score: 7, mob: "Supervision", hr: 78, sbp: 126, dbp: 74, rr: 18, spo2: 95, o2: "1.5L NP", temp: 36.8, bsl: 5.5, medPo: "Oseltamivir 75 mg", medSc: "Enoxaparin 40 mg", medIv: "Ceftriaxone 1 g", medIm: "Paracetamol 1 g (PRN)", ahDisc: "Physiotherapy", ahAuthor: "Liam Gallagher, PT", ahNote: "Gentle mobilisation on 1.5L NP; fatigue improving." },
+          { id: "W15", name: "Owen Gallagher", dob: "1964-02-27", age: 62, sex: "M", mrn: "MRN-409078", dx: "New-Onset Atrial Fibrillation", allergy: ["NKDA (No Known Drug Allergies)"], wt: 86.0, ht: 178, bslAlert: false, falls: "Low", score: 3, mob: "Independent", hr: 76, sbp: 128, dbp: 78, rr: 15, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 5.7, medPo: "Metoprolol Tartrate 25 mg", medSc: "Enoxaparin 80 mg", medIv: "Metoprolol 5 mg (PRN)", medIm: "Ondansetron 4 mg (PRN)", ahDisc: "Occupational Therapy", ahAuthor: "Priya Nair, OT", ahNote: "Pacing advice for home return; independent with ADLs." },
+          { id: "W16", name: "Claire-Marie Dubois", dob: "1947-11-15", age: 79, sex: "F", mrn: "MRN-409133", dx: "Severe Constipation & Urinary Retention", allergy: ["Cephalexin (Urticaria)"], wt: 56.8, ht: 160, bslAlert: false, falls: "High", score: 16, mob: "Supervision (4WW)", hr: 74, sbp: 124, dbp: 70, rr: 16, spo2: 98, o2: "Room Air", temp: 36.6, bsl: 5.1, medPo: "Macrogol 3350 1 sachet", medSc: "Enoxaparin 20 mg", medIv: "Sodium Chloride 0.9% 500 mL", medIm: "Metoclopramide 10 mg (PRN)", ahDisc: "Occupational Therapy", ahAuthor: "Priya Nair, OT", ahNote: "Dementia-friendly cues; IDC tubing secured; 4WW transfers supervised." },
+          { id: "W17", name: "Victor Lindqvist", dob: "1954-03-25", age: 72, sex: "M", mrn: "MRN-409190", dx: "Left Knee Gouty Arthritis & T2DM", allergy: ["NKDA (No Known Drug Allergies)"], wt: 91.0, ht: 176, bslAlert: true, falls: "Moderate", score: 9, mob: "Supervision (4WW)", hr: 76, sbp: 130, dbp: 76, rr: 16, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 13.4, medPo: "Prednisolone 30 mg", medSc: "Insulin Aspart 6 units", medIv: "Cefazolin 1 g (PRN)", medIm: "Tramadol 50 mg (PRN)", ahDisc: "Physiotherapy", ahAuthor: "Liam Gallagher, PT", ahNote: "Left knee joint protection and 4WW ambulation; assist x1 lower-limb dressing." },
+          { id: "W18", name: "Sonia Pellegrini", dob: "1968-01-30", age: 58, sex: "F", mrn: "MRN-409244", dx: "Acute Pancreatitis (Mild)", allergy: ["Metoclopramide (Akathisia)"], wt: 67.2, ht: 166, bslAlert: false, falls: "Low", score: 2, mob: "Independent", hr: 76, sbp: 124, dbp: 76, rr: 16, spo2: 98, o2: "Room Air", temp: 36.7, bsl: 5.7, medPo: "Paracetamol 1 g", medSc: "Enoxaparin 40 mg", medIv: "Ondansetron 4 mg (PRN)", medIm: "Hyoscine Butylbromide 20 mg (PRN)", ahDisc: "Dietetics", ahAuthor: "David Chen, APD", ahNote: "Advancing to low-fat soft diet as epigastric pain settles." },
+          { id: "W19", name: "Bernard Kowalczyk", dob: "1943-07-05", age: 83, sex: "M", mrn: "MRN-409301", dx: "Hospital-Acquired Pneumonia", allergy: ["Codeine (Confusion)"], wt: 70.5, ht: 171, bslAlert: false, falls: "High", score: 14, mob: "Supervision (4WW)", hr: 76, sbp: 124, dbp: 70, rr: 17, spo2: 95, o2: "2L NP", temp: 36.7, bsl: 5.4, medPo: "Tamsulosin 400 mcg", medSc: "Enoxaparin 40 mg", medIv: "Ceftriaxone 1 g", medIm: "Paracetamol 1 g (PRN)", ahDisc: "Physiotherapy", ahAuthor: "Liam Gallagher, PT", ahNote: "Walked 25m with 4WW and supervision; SpO2 95% on 2L NP." },
+          { id: "W20", name: "Ananya Krishnan", dob: "1971-10-09", age: 55, sex: "F", mrn: "MRN-409366", dx: "Diabetic Foot Infection & T2DM", allergy: ["NKDA (No Known Drug Allergies)"], wt: 74.8, ht: 163, bslAlert: true, falls: "Moderate", score: 7, mob: "Independent", hr: 76, sbp: 128, dbp: 76, rr: 16, spo2: 99, o2: "Room Air", temp: 36.7, bsl: 11.2, medPo: "Paracetamol 1 g (PRN)", medSc: "Insulin Aspart 6 units", medIv: "Cefazolin 2 g", medIm: "Flucloxacillin 1 g (PRN)", ahDisc: "Dietetics", ahAuthor: "David Chen, APD", ahNote: "Glycaemic & protein/micronutrient support for diabetic foot ulcer healing." }
+        ];
+
+        const built = extraSpecs.map((s) => ({
+          id: s.id, bed: s.id, bedStatus: "Occupied", name: s.name, dob: s.dob, age: s.age, sex: s.sex, mrn: s.mrn,
+          team: "Dr. S. Patel (Swinburne Ward 4B)", codeStatus: s.age >= 79 ? "NFR (Ward Care)" : "Full Resuscitation",
+          allergies: s.allergy, weightKg: s.wt, heightCm: s.ht, bslAlert: s.bslAlert,
+          primaryDiagnosis: s.dx,
+          admissionSummary: {
+            presentingComplaint: `Admitted via Swinburne ED with ${s.dx.toLowerCase()}.`,
+            admissionHistory: `${s.age}yo ${s.sex === "M" ? "male" : "female"} admitted to Ward 4B for inpatient management of ${s.dx.toLowerCase()}. Baseline observations, allergies, and functional status documented on admission.`,
+            baselineStatus: `Baseline mobility: ${s.mob}. Known allergies: ${s.allergy.join(", ")}.`,
+            admittingClinician: "Dr. M. Reid, RMO",
+            timestamp: "2026-11-30 11:15",
+            plan: `1. Multi-route therapy (PO/SC/IV/IM) per MAR. 2. Regular vitals, BSL & falls/ADL monitoring. 3. Multidisciplinary & ${s.ahDisc} review.`
+          },
+          medications: [
+            { id: `${s.id}-M1`, name: s.medPo, dose: "As Ordered", route: "PO", schedule: "08:00 / 18:00", type: "Regular", status: "Due", dueTime: "18:00", instructions: "Oral administration; verify swallowing safety & allergies.", history: [{ time: "2026-12-02 08:10", status: "Given", site: "Oral (PO) — Swallowed Safely", clinician: "Jordan Taylor, EN", regId: "NMW0002481920", endorsed: true, coSign: "", notes: "Morning dose given." }] },
+            { id: `${s.id}-M2`, name: s.medSc, dose: "As Ordered", route: "SC", schedule: "20:00 Daily", type: "Regular", status: "Due", dueTime: "20:00", instructions: "Subcutaneous injection; rotate abdominal/thigh sites.", history: [] },
+            { id: `${s.id}-M3`, name: s.medIv, dose: "As Ordered", route: "IV", schedule: "q8h / PRN", type: "Regular", status: "Due", dueTime: "14:00", instructions: "Verify peripheral IV cannula patency & VIP score prior to IV administration.", history: [] },
+            { id: `${s.id}-M4`, name: s.medIm, dose: "As Ordered", route: "IM", schedule: "PRN", type: "PRN", status: "Due", dueTime: "PRN", instructions: "Intramuscular injection into deltoid or ventrogluteal site; aspirate/check site.", history: [] }
+          ],
+          progressNotes: [
+            { id: `${s.id}-PN1`, discipline: "Medical", category: "Ward Round", author: "Dr. M. Reid, RMO", timestamp: "2026-12-02 09:45", content: `S: Reviewing progress for ${s.dx}.\nO: HR ${s.hr}, BP ${s.sbp}/${s.dbp}, RR ${s.rr}, SpO2 ${s.spo2}% (${s.o2}), Temp ${s.temp.toFixed(1)}°C.\nA: ${s.dx} under active inpatient management.\nP: Continue current treatment plan and EN/RN observations.` },
+            { id: `${s.id}-PN2`, discipline: s.ahDisc, category: "Allied Health Assessment", author: s.ahAuthor, timestamp: "2026-12-02 11:05", content: s.ahNote }
+          ],
+          vitals: [
+            { time: "2026-12-02 08:00", hr: s.hr + 4, sbp: s.sbp + 4, dbp: s.dbp + 2, rr: s.rr + 1, spo2: s.spo2, o2: s.o2, temp: Number((s.temp + 0.1).toFixed(1)), pain: 1, avpu: "Alert" },
+            { time: "2026-12-02 11:30", hr: s.hr, sbp: s.sbp, dbp: s.dbp, rr: s.rr, spo2: s.spo2, o2: s.o2, temp: s.temp, pain: 1, avpu: "Alert" }
+          ],
+          bslLogs: [
+            { time: "2026-12-02 07:45", mmol: s.bsl, context: s.bslAlert ? "Pre-Meal / Alert" : "Fasting", action: s.bsl < 4.0 ? "Low BSL (<4.0 mmol/L) — hypoglycaemia protocol & recheck." : s.bsl > 10.0 ? "Elevated BSL (>10.0 mmol/L) — monitor & review insulin/clinical status." : "Within target range." }
+          ],
+          adl: {
+            updatedAt: "2026-12-02 10:30", assessor: "Jordan Taylor, EN",
+            mobility: s.mob, transfers: s.mob.includes("Assist") ? "Assist x1" : s.mob.includes("Supervision") ? "Supervision" : "Independent",
+            bathing: s.mob.includes("Assist") ? "Assist x1" : "Independent",
+            dressing: s.mob.includes("Assist") ? "Assist x1" : "Independent",
+            toileting: s.mob.includes("Assist") ? "Assist x1" : "Independent",
+            feeding: "Independent",
+            continence: s.id === "W16" ? "IDC in Situ" : "Continent",
+            aid: s.mob.includes("4WW") ? "4-Wheel Walker (4WW)" : "None",
+            scoreSummary: `${s.mob} • Functional ADL Assessed`,
+            notes: `Current functional status: ${s.mob}. Reassess with OT/PT as clinical condition changes.`
+          },
+          fallsRisk: {
+            level: s.falls, score: s.score, updatedAt: "2026-12-02 10:30", assessor: "Jordan Taylor, EN",
+            historyOfFalls: s.falls === "High" ? "Recent fall / high risk history" : "No recent fall",
+            gaitMobility: s.mob,
+            cognitionMedications: "Reviewed on Ward 4B",
+            factors: s.falls === "High" ? ["High risk mobility/cognition", "Inpatient environment"] : s.falls === "Moderate" ? ["Moderate risk factors", "Active treatment"] : ["Low baseline risk"],
+            interventions: s.falls === "High" ? ["Bed in lowest position", "Call bell within reach", "Non-slip footwear", "Falls alert wristband & bed sign"] : ["Call bell within reach", "Non-slip footwear"]
+          }
+        }));
+
+        return [...templates, ...built];
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. STATE & PERSISTENCE
+      // -----------------------------------------------------------------------
+      let state = {
+        patients: loadPatients(),
+        currentView: "census",       // 'census' | 'chart'
+        selectedPatientId: "W01",
+        activeChartTab: "mar",         // 'mar' | 'notes' | 'vitals-bsl' | 'assessments'
+        censusFilter: "all",           // 'all' | 'meds-due' | 'high-falls' | 'bsl-vitals-alert' | 'allergy-alert'
+        searchQuery: "",
+        activeClinician: "Jordan Taylor, EN",
+        activeClinicianRole: "EN",
+        activeClinicianEndorsed: true,
+        activeClinicianReg: "NMW0002481920",
+        modalMedId: null
+      };
+
+      function loadPatients() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length === 20) return parsed;
+          }
+        } catch (e) {
+          console.warn("Could not load EMR state:", e);
+        }
+        return createInitialPatients();
+      }
+
+      function savePatients() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.patients));
+        } catch (e) {
+          console.warn("Could not save EMR state:", e);
+        }
+      }
+
+      function getSelectedPatient() {
+        return state.patients.find((p) => p.id === state.selectedPatientId) || state.patients[0];
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. HELPERS, FORMATTING & CLINICAL FLAGS
+      // -----------------------------------------------------------------------
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function formatNowTimestamp() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const min = String(d.getMinutes()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+      }
+
+      function showToast(message, tone = "success") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const styles = {
+          success: "bg-[#1E242B] text-white border-[#E4002B]",
+          warn: "bg-amber-950 text-amber-100 border-amber-400",
+          alert: "bg-red-950 text-red-100 border-red-400"
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-medium transition-all ${styles[tone] || styles.success}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function hasKnownAllergy(patient) {
+        if (!patient.allergies || !patient.allergies.length) return false;
+        return !patient.allergies[0].toUpperCase().startsWith("NKDA");
+      }
+
+      function getPendingMedCount(patient) {
+        return patient.medications.filter((m) => m.type === "Regular" && (m.status === "Due" || m.status === "Overdue")).length;
+      }
+
+      function getOverdueMedCount(patient) {
+        return patient.medications.filter((m) => m.type === "Regular" && m.status === "Overdue").length;
+      }
+
+      function hasBslOrVitalsAlert(patient) {
+        const lastBsl = patient.bslLogs[patient.bslLogs.length - 1];
+        const bslBad = Boolean(patient.bslAlert) || (lastBsl && (lastBsl.mmol < 4.0 || lastBsl.mmol > 10.0));
+        const lastV = patient.vitals[patient.vitals.length - 1];
+        const vitalsBad = Boolean(lastV && (lastV.hr > 105 || lastV.hr < 50 || lastV.sbp > 165 || lastV.sbp < 95 || lastV.rr > 22 || lastV.spo2 < 92 || lastV.temp >= 38.0));
+        return bslBad || vitalsBad;
+      }
+
+      function getRouteBadge(route) {
+        const palette = {
+          PO: "bg-sky-100 text-sky-900 border-sky-300",
+          SC: "bg-purple-100 text-purple-900 border-purple-300",
+          IV: "bg-rose-100 text-rose-900 border-rose-300",
+          IM: "bg-amber-100 text-amber-900 border-amber-300"
+        };
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold border font-mono-num ${palette[route] || "bg-slate-100 text-slate-800 border-slate-300"}">${escapeHtml(route)}</span>`;
+      }
+
+      function getMedStatusBadge(status) {
+        const palette = {
+          Due: "bg-amber-100 text-amber-900 border-amber-300",
+          Overdue: "bg-red-100 text-red-900 border-red-400 font-bold",
+          Given: "bg-emerald-100 text-emerald-900 border-emerald-300",
+          Withheld: "bg-slate-200 text-slate-800 border-slate-400",
+          Refused: "bg-orange-100 text-orange-900 border-orange-300"
+        };
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${palette[status] || "bg-slate-100 text-slate-700 border-slate-300"}">${escapeHtml(status)}</span>`;
+      }
+
+      function getFallsBadge(level) {
+        if (level === "High") {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-900 border border-red-300">⚠ High Falls</span>`;
+        }
+        if (level === "Moderate") {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">● Mod Falls</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-900 border border-emerald-200">✓ Low Falls</span>`;
+      }
+
+      function classifyBsl(mmol) {
+        if (mmol < 4.0) return { label: "Low BSL / Hypoglycaemia Risk", badge: "bg-red-600 text-white", card: "bg-red-50 border-red-300 text-red-950" };
+        if (mmol > 15.0) return { label: "Critical High BSL (>15.0)", badge: "bg-red-700 text-white", card: "bg-red-50 border-red-300 text-red-950" };
+        if (mmol > 10.0) return { label: "Elevated BSL / Hyperglycaemia", badge: "bg-amber-400 text-slate-950", card: "bg-amber-50 border-amber-300 text-amber-950" };
+        return { label: "Target / Normal", badge: "bg-emerald-100 text-emerald-900", card: "bg-slate-50 border-slate-200 text-slate-800" };
+      }
+
+      function flagVitalsRow(v) {
+        const flags = [];
+        if (v.hr > 105 || v.hr < 50) flags.push("HR");
+        if (v.sbp > 165 || v.sbp < 95) flags.push("BP");
+        if (v.rr > 22 || v.rr < 10) flags.push("RR");
+        if (v.spo2 < 92) flags.push("SpO2");
+        if (v.temp >= 38.0 || v.temp < 35.5) flags.push("Temp");
+        return flags;
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. VIEW SWITCHING & WARD CENSUS RENDERING
+      // -----------------------------------------------------------------------
+      function setView(view) {
+        state.currentView = view;
+        const censusEl = document.getElementById("view-census");
+        const chartEl = document.getElementById("view-chart");
+        const navCensus = document.getElementById("nav-census");
+        const navChart = document.getElementById("nav-chart");
+
+        if (view === "census") {
+          censusEl.classList.remove("hidden");
+          chartEl.classList.add("hidden");
+          navCensus.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 bg-[#E4002B] text-white";
+          navChart.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 text-slate-200 hover:text-white";
+          renderWardCensus();
+        } else {
+          censusEl.classList.add("hidden");
+          chartEl.classList.remove("hidden");
+          navChart.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 bg-[#E4002B] text-white";
+          navCensus.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 text-slate-200 hover:text-white";
+          renderPatientChart();
+        }
+      }
+
+      function openPatientChart(patientId, tab = null) {
+        state.selectedPatientId = patientId;
+        if (tab) state.activeChartTab = tab;
+        setView("chart");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderWardKpis() {
+        const grid = document.getElementById("ward-kpi-grid");
+        if (!grid) return;
+
+        const dueCount = state.patients.reduce((sum, p) => sum + getPendingMedCount(p), 0);
+        const overdueCount = state.patients.reduce((sum, p) => sum + getOverdueMedCount(p), 0);
+        const highFalls = state.patients.filter((p) => p.fallsRisk.level === "High").length;
+        const alerts = state.patients.filter((p) => hasBslOrVitalsAlert(p)).length;
+        const allergies = state.patients.filter((p) => hasKnownAllergy(p)).length;
+        const totalNotes = state.patients.reduce((sum, p) => sum + p.progressNotes.length, 0);
+
+        const items = [
+          { label: "Swinburne Ward 4B", value: "20 / 20", sub: "Beds W01–W20 Occupied", color: "text-[#1E242B]" },
+          { label: "Scheduled Meds Due", value: dueCount, sub: `${overdueCount} overdue EN sign-offs`, color: overdueCount > 0 ? "text-[#E4002B]" : "text-amber-700" },
+          { label: "High Falls Risk", value: highFalls, sub: "Active fall precautions", color: "text-[#E4002B]" },
+          { label: "BSL / Vitals Alerts", value: alerts, sub: "Glycaemia or obs flags", color: "text-amber-700" },
+          { label: "Allergy Alerts", value: allergies, sub: "Known drug allergies", color: "text-[#C8102E]" },
+          { label: "MDT Progress Notes", value: totalNotes, sub: "Health & Allied Health", color: "text-[#1E242B]" }
+        ];
+
+        grid.innerHTML = items.map((k) => `
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm border-t-4 border-t-[#1E242B]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${escapeHtml(k.label)}</div>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono-num mt-1 ${k.color}">${escapeHtml(k.value)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(k.sub)}</div>
+          </div>
+        `).join("");
+      }
+
+      function updateFilterButtons() {
+        document.querySelectorAll(".census-filter-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-filter") === state.censusFilter;
+          btn.className = active
+            ? "census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1E242B] text-white cursor-pointer"
+            : "census-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+        });
+      }
+
+      function renderWardCensus() {
+        renderWardKpis();
+        const grid = document.getElementById("ward-census-grid");
+        if (!grid) return;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const list = state.patients.filter((p) => {
+          if (state.censusFilter === "meds-due" && getPendingMedCount(p) === 0) return false;
+          if (state.censusFilter === "high-falls" && p.fallsRisk.level !== "High") return false;
+          if (state.censusFilter === "bsl-vitals-alert" && !hasBslOrVitalsAlert(p)) return false;
+          if (state.censusFilter === "allergy-alert" && !hasKnownAllergy(p)) return false;
+
+          if (!q) return true;
+          const blob = [
+            p.bed, p.name, p.mrn, p.primaryDiagnosis, p.team,
+            p.allergies.join(" "), p.medications.map((m) => `${m.name} ${m.route}`).join(" ")
+          ].join(" ").toLowerCase();
+          return blob.includes(q);
+        });
+
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center space-y-3">
+              <p class="text-sm font-semibold text-slate-700">No patients in Beds W01–W20 match the current filter.</p>
+              <button type="button" id="btn-reset-filter-inline" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#E4002B] text-white cursor-pointer">
+                Show All 20 Beds
+              </button>
+            </div>
+          `;
+          const btn = document.getElementById("btn-reset-filter-inline");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              state.censusFilter = "all";
+              state.searchQuery = "";
+              document.getElementById("census-search").value = "";
+              updateFilterButtons();
+              renderWardCensus();
+            });
+          }
+          return;
+        }
+
+        grid.innerHTML = list.map((p) => {
+          const pending = getPendingMedCount(p);
+          const overdue = getOverdueMedCount(p);
+          const allergy = hasKnownAllergy(p);
+          const alertFlag = hasBslOrVitalsAlert(p);
+          const latestBsl = p.bslLogs[p.bslLogs.length - 1];
+          const routes = [...new Set(p.medications.map((m) => m.route))];
+
+          return `
+            <article class="bg-white rounded-xl border border-slate-200 hover:border-[#E4002B] shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+              <div>
+                <div class="px-4 py-2.5 bg-[#1E242B] text-white flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-mono-num text-xs font-extrabold px-2 py-0.5 rounded bg-[#E4002B] text-white shrink-0">
+                      ${escapeHtml(p.bed)}
+                    </span>
+                    <span class="font-bold text-sm truncate">${escapeHtml(p.name)}</span>
+                  </div>
+                  <span class="font-mono-num text-[11px] text-slate-300 shrink-0">
+                    ${p.age}${escapeHtml(p.sex)} • ${escapeHtml(p.mrn)}
+                  </span>
+                </div>
+
+                <div class="p-4 space-y-2.5">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diagnosis</div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-900 leading-snug mt-0.5">
+                      ${escapeHtml(p.primaryDiagnosis)}
+                    </div>
+                  </div>
+
+                  ${
+                    allergy
+                      ? `<div class="px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-900 text-xs leading-tight">
+                          <span class="font-bold">ALLERGY:</span> ${escapeHtml(p.allergies.join("; "))}
+                        </div>`
+                      : `<div class="px-2.5 py-1 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-emerald-800 text-[11px] font-medium">
+                          Allergies: NKDA
+                        </div>`
+                  }
+
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${getFallsBadge(p.fallsRisk.level)}
+                    ${
+                      pending > 0
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${overdue > 0 ? "bg-red-100 text-red-900 border border-red-300" : "bg-amber-100 text-amber-900 border border-amber-300"}">
+                            💊 ${pending} Due${overdue > 0 ? ` (${overdue} Overdue)` : ""}
+                          </span>`
+                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                            💊 Sched Signed
+                          </span>`
+                    }
+                    ${
+                      latestBsl
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono-num font-semibold border ${alertFlag ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-slate-100 text-slate-700 border-slate-200"}">
+                            BSL ${Number(latestBsl.mmol).toFixed(1)}
+                          </span>`
+                        : ""
+                    }
+                  </div>
+
+                  <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px] text-slate-500">
+                    <span>Routes:</span>
+                    <div class="flex items-center gap-1">
+                      ${routes.map((r) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono-num font-bold border border-slate-200">${escapeHtml(r)}</span>`).join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 truncate">${escapeHtml(p.adl.mobility)}</span>
+                <button
+                  type="button"
+                  data-open-patient="${escapeHtml(p.id)}"
+                  class="open-chart-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white transition cursor-pointer shrink-0"
+                >
+                  Open Chart →
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".open-chart-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openPatientChart(btn.getAttribute("data-open-patient")));
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. PATIENT CHART HEADER & TABS
+      // -----------------------------------------------------------------------
+      function renderPatientChart() {
+        const patient = getSelectedPatient();
+        const switcher = document.getElementById("quick-bed-switcher");
+        if (switcher) {
+          switcher.innerHTML = state.patients.map((p) => `
+            <option value="${escapeHtml(p.id)}" ${p.id === patient.id ? "selected" : ""}>
+              ${escapeHtml(p.bed)} — ${escapeHtml(p.name)} (${escapeHtml(p.primaryDiagnosis)})
+            </option>
+          `).join("");
+        }
+
+        renderPersistentPatientHeader(patient);
+        updateChartTabButtons();
+        renderActiveChartTab(patient);
+      }
+
+      function renderPersistentPatientHeader(p) {
+        const el = document.getElementById("patient-persistent-header");
+        if (!el) return;
+        const allergy = hasKnownAllergy(p);
+        const latestV = p.vitals[p.vitals.length - 1];
+        const latestBsl = p.bslLogs[p.bslLogs.length - 1];
+        const bslInfo = latestBsl ? classifyBsl(latestBsl.mmol) : null;
+
+        el.innerHTML = `
+          ${
+            allergy
+              ? `<div class="bg-[#C8102E] text-white px-4 py-2 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-white text-[#9E0922] text-xs uppercase tracking-wider">Allergy Alert</span>
+                    <span>${escapeHtml(p.allergies.join(" • "))}</span>
+                  </div>
+                  <span class="text-xs font-medium text-rose-100">Verify prior to PO / SC / IV / IM administration</span>
+                </div>`
+              : `<div class="bg-[#1E242B] text-emerald-200 px-4 py-1.5 text-xs font-medium flex items-center justify-between">
+                  <span>Allergies: <strong class="text-white">NKDA (No Known Drug Allergies)</strong></span>
+                  <span class="text-slate-300">Swinburne Hospital Ward 4B</span>
+                </div>`
+          }
+
+          <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono-num text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-[#1E242B] text-white">${escapeHtml(p.bed)}</span>
+                <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900">${escapeHtml(p.name)}</h1>
+                <span class="text-xs sm:text-sm font-medium text-slate-600 font-mono-num">
+                  (${p.age}${escapeHtml(p.sex)} • DOB ${escapeHtml(p.dob)} • ${escapeHtml(p.mrn)})
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-[#9E0922]">
+                Primary Diagnosis: <span class="text-slate-900">${escapeHtml(p.primaryDiagnosis)}</span>
+              </p>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 pt-0.5">
+                <span><strong>Team:</strong> ${escapeHtml(p.team)}</span>
+                <span><strong>Code:</strong> <span class="font-semibold text-slate-800">${escapeHtml(p.codeStatus)}</span></span>
+                <span class="font-mono-num"><strong>Wt/Ht:</strong> ${p.weightKg} kg / ${p.heightCm} cm</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-2">
+              ${getFallsBadge(p.fallsRisk.level)}
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                ADL: ${escapeHtml(p.adl.mobility)}
+              </span>
+              ${
+                latestBsl
+                  ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold border ${bslInfo.card}">
+                      BSL ${Number(latestBsl.mmol).toFixed(1)} mmol/L
+                    </span>`
+                  : ""
+              }
+              ${
+                latestV
+                  ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono-num font-semibold bg-slate-50 text-slate-800 border border-slate-200">
+                      BP ${latestV.sbp}/${latestV.dbp} • HR ${latestV.hr} • SpO2 ${latestV.spo2}%
+                    </span>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function updateChartTabButtons() {
+        document.querySelectorAll(".chart-tab-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-tab") === state.activeChartTab;
+          btn.className = active
+            ? "chart-tab-btn flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-[#E4002B] text-white shadow-sm"
+            : "chart-tab-btn flex-1 min-w-[140px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-700 hover:bg-slate-100";
+        });
+      }
+
+      function renderActiveChartTab(patient) {
+        const container = document.getElementById("chart-tab-content");
+        if (!container) return;
+
+        if (state.activeChartTab === "mar") renderMarTab(container, patient);
+        else if (state.activeChartTab === "notes") renderNotesTab(container, patient);
+        else if (state.activeChartTab === "vitals-bsl") renderVitalsBslTab(container, patient);
+        else if (state.activeChartTab === "assessments") renderAssessmentsTab(container, patient);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. TAB 1: MEDICATION ADMINISTRATION RECORD (PO, SC, IV, IM) & EN SIGN-OFF
+      // -----------------------------------------------------------------------
+      function renderMarTab(container, patient) {
+        container.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Enrolled Nurse Medication Chart (MAR)</h2>
+                <p class="text-xs text-slate-500">
+                  Multi-route inpatient orders (<strong>PO</strong> Oral, <strong>SC</strong> Subcutaneous, <strong>IV</strong> Intravenous, <strong>IM</strong> Intramuscular). Select <strong>EN Sign / Record</strong> to sign off.
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${getRouteBadge("PO")}
+                ${getRouteBadge("SC")}
+                ${getRouteBadge("IV")}
+                ${getRouteBadge("IM")}
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Route</th>
+                    <th class="py-3 px-4">Medication &amp; Dose</th>
+                    <th class="py-3 px-4">Schedule</th>
+                    <th class="py-3 px-4">Clinical Instructions</th>
+                    <th class="py-3 px-4">Latest Sign-Off</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">EN Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  ${patient.medications.map((med) => {
+                    const last = med.history && med.history.length ? med.history[med.history.length - 1] : null;
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 align-top">${getRouteBadge(med.route)}</td>
+                        <td class="py-3.5 px-4 align-top">
+                          <div class="font-bold text-slate-900">${escapeHtml(med.name)}</div>
+                          <div class="font-mono-num text-xs font-semibold text-[#9E0922]">${escapeHtml(med.dose)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 align-top">
+                          <div class="font-mono-num text-xs font-medium text-slate-800">${escapeHtml(med.schedule)}</div>
+                          <span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-semibold ${med.type === "PRN" ? "bg-rose-50 text-[#9E0922] border border-rose-200" : "bg-slate-100 text-slate-700"}">
+                            ${escapeHtml(med.type)}
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 align-top max-w-xs text-xs text-slate-600">
+                          ${escapeHtml(med.instructions)}
+                        </td>
+                        <td class="py-3.5 px-4 align-top text-xs">
+                          ${
+                            last
+                              ? `<div class="font-mono-num font-semibold text-slate-800">${escapeHtml(last.status)} • ${escapeHtml(last.time)}</div>
+                                 <div class="text-slate-700">By <strong>${escapeHtml(last.clinician)}</strong> ${last.regId ? `<span class="font-mono-num text-[11px] text-slate-500">(${escapeHtml(last.regId)})</span>` : ""}</div>
+                                 <div class="text-[11px]">${last.endorsed === false ? '<span class="text-amber-800 font-bold">General EN (Co-Sign)</span>' : '<span class="text-emerald-800 font-semibold">Med Endorsed</span>'}${last.coSign ? ` • Co-Sign: <strong>${escapeHtml(last.coSign)}</strong>` : ""}</div>`
+                              : `<span class="text-slate-400 italic">Awaiting first sign-off</span>`
+                          }
+                        </td>
+                        <td class="py-3.5 px-4 align-top">${getMedStatusBadge(med.status)}</td>
+                        <td class="py-3.5 px-4 align-top text-right">
+                          <button
+                            type="button"
+                            data-med-id="${escapeHtml(med.id)}"
+                            class="mar-sign-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white shadow-sm cursor-pointer whitespace-nowrap"
+                          >
+                            EN Sign / Record
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Add Medication Order Box + Live MAR Audit Log -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="xl:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 self-start">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">Add Medication Order (PO / SC / IV / IM)</h3>
+              <form id="add-med-form" class="space-y-3 text-xs sm:text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Medication Name</label>
+                    <input type="text" id="new-med-name" required placeholder="e.g., Cefazolin" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Route</label>
+                    <select id="new-med-route" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-mono-num font-bold">
+                      <option value="PO">PO (Oral)</option>
+                      <option value="SC">SC (Subcut)</option>
+                      <option value="IV">IV (Intravenous)</option>
+                      <option value="IM">IM (Intramuscular)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Dose</label>
+                    <input type="text" id="new-med-dose" required placeholder="e.g., 1 g" class="w-full px-3 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Schedule</label>
+                    <input type="text" id="new-med-sched" required value="q8h Regular" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Order Type</label>
+                    <select id="new-med-type" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+                      <option value="Regular">Regular</option>
+                      <option value="PRN">PRN</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Clinical Instructions</label>
+                  <input type="text" id="new-med-inst" placeholder="Administration instructions & site/safety notes" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+                </div>
+
+                <button type="submit" class="w-full py-2 px-4 rounded-lg text-xs sm:text-sm font-bold bg-[#1E242B] hover:bg-[#E4002B] text-white transition cursor-pointer">
+                  + Add Order to MAR
+                </button>
+              </form>
+            </div>
+
+            <div class="xl:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-2.5">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">
+                Enrolled Nurse MAR Sign-Off &amp; Audit Log
+              </h3>
+              <div class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                ${buildMarAuditHtml(patient)}
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll(".mar-sign-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openMarModal(patient, btn.getAttribute("data-med-id")));
+        });
+
+        document.getElementById("add-med-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("new-med-name").value.trim();
+          const route = document.getElementById("new-med-route").value;
+          const dose = document.getElementById("new-med-dose").value.trim();
+          const schedule = document.getElementById("new-med-sched").value.trim() || "As Ordered";
+          const type = document.getElementById("new-med-type").value;
+          const instructions = document.getElementById("new-med-inst").value.trim() || "Administer per Swinburne Ward 4B protocol.";
+          if (!name || !dose) return;
+
+          patient.medications.push({
+            id: `${patient.id}-M-${Date.now()}`,
+            name,
+            dose,
+            route,
+            schedule,
+            type,
+            status: "Due",
+            dueTime: type === "PRN" ? "PRN" : "Now",
+            instructions,
+            history: []
+          });
+          savePatients();
+          renderActiveChartTab(patient);
+          renderWardCensus();
+          showToast(`Added ${name} (${route}) to ${patient.bed} MAR.`);
+        });
+      }
+
+      function buildMarAuditHtml(patient) {
+        const rows = [];
+        patient.medications.forEach((m) => {
+          (m.history || []).forEach((h) => {
+            rows.push({ ...h, medName: m.name, dose: m.dose, route: m.route });
+          });
+        });
+        rows.sort((a, b) => (a.time < b.time ? 1 : -1));
+        if (!rows.length) {
+          return `<p class="text-xs text-slate-500 italic">No MAR sign-offs recorded yet for ${escapeHtml(patient.bed)}.</p>`;
+        }
+        return rows.map((r) => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono-num text-slate-600 font-semibold">${escapeHtml(r.time)}</span>
+                ${getRouteBadge(r.route)}
+                <strong class="text-slate-900">${escapeHtml(r.medName)} (${escapeHtml(r.dose)})</strong>
+                ${getMedStatusBadge(r.status)}
+              </div>
+              <span class="text-[11px] font-bold ${r.endorsed === false ? "text-amber-800" : "text-emerald-800"}">
+                ${r.endorsed === false ? "General EN (Co-Sign)" : "Med-Endorsed"}
+              </span>
+            </div>
+            <div class="text-slate-700">
+              Site: <strong>${escapeHtml(r.site)}</strong> • Signed: <strong>${escapeHtml(r.clinician)}</strong>
+              ${r.regId ? `<span class="font-mono-num text-slate-500">[${escapeHtml(r.regId)}]</span>` : ""}
+              ${r.coSign ? ` • Co-Sign: <strong class="text-[#9E0922]">${escapeHtml(r.coSign)}</strong>` : ""}
+            </div>
+            ${r.notes ? `<div class="text-slate-600 italic">"${escapeHtml(r.notes)}"</div>` : ""}
+          </div>
+        `).join("");
+      }
+
+      // MAR Sign-Off Modal Handlers
+      function openMarModal(patient, medId) {
+        const med = patient.medications.find((m) => m.id === medId);
+        if (!med) return;
+        state.modalMedId = medId;
+
+        document.getElementById("mar-modal-title").textContent = `${med.name} • ${med.dose} (${med.route})`;
+        document.getElementById("mar-modal-med-summary").innerHTML = `
+          <div><strong>Patient:</strong> ${escapeHtml(patient.name)} (${escapeHtml(patient.bed)}, ${escapeHtml(patient.mrn)})</div>
+          <div><strong>Schedule:</strong> <span class="font-mono-num">${escapeHtml(med.schedule)}</span> (${escapeHtml(med.type)})</div>
+          <div><strong>Instructions:</strong> ${escapeHtml(med.instructions)}</div>
+        `;
+
+        const warn = document.getElementById("mar-modal-allergy-warning");
+        if (hasKnownAllergy(patient)) {
+          warn.classList.remove("hidden");
+          warn.innerHTML = `<strong>⚠ Known Allergy Alert:</strong> ${escapeHtml(patient.allergies.join("; "))}. Confirm safety prior to signing.`;
+        } else {
+          warn.classList.add("hidden");
+        }
+
+        document.getElementById("mar-action-status").value = "Given";
+        document.getElementById("mar-admin-time").value = formatNowTimestamp();
+        document.getElementById("mar-clinician-name").value = state.activeClinician;
+        document.getElementById("mar-en-endorsed").checked = state.activeClinicianEndorsed;
+        document.getElementById("mar-cosign-name").value = !state.activeClinicianEndorsed ? "Chloe Bennett, RN (Supervisor)" : "";
+        document.getElementById("mar-notes").value = "";
+
+        const siteLabel = document.getElementById("mar-site-label");
+        const siteSelect = document.getElementById("mar-site-select");
+        const siteMap = {
+          PO: { label: "Oral (PO) Verification", opts: ["Oral (PO) — Swallowed Safely with Water/Fluid", "Oral (PO) — Given with Modified Diet / Thickened Fluid", "Oral (PO) — Withheld / Refused"] },
+          SC: { label: "Subcutaneous (SC) Site & Rotation", opts: ["Abdomen — Left Lower Quadrant (SC)", "Abdomen — Right Lower Quadrant (SC)", "Abdomen — Left Upper Quadrant (SC)", "Abdomen — Right Upper Quadrant (SC)", "Left Thigh — Anterior Lateral (SC)", "Right Thigh — Anterior Lateral (SC)"] },
+          IV: { label: "Intravenous (IV) Cannula & Line Check", opts: ["Peripheral IV Cannula — Patent, VIP 0, Flushed", "Peripheral IV Cannula — Infusing via Volumetric Pump", "IV Withheld / Not Administered"] },
+          IM: { label: "Intramuscular (IM) Injection Site", opts: ["Right Deltoid Muscle (IM)", "Left Deltoid Muscle (IM)", "Right Ventrogluteal Site (IM)", "Left Ventrogluteal Site (IM)"] }
+        };
+        const cfg = siteMap[med.route] || siteMap.PO;
+        siteLabel.textContent = cfg.label;
+        siteSelect.innerHTML = cfg.opts.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("");
+
+        document.getElementById("mar-modal").classList.remove("hidden");
+      }
+
+      function closeMarModal() {
+        document.getElementById("mar-modal").classList.add("hidden");
+        state.modalMedId = null;
+      }
+
+      function handleMarModalSubmit(e) {
+        e.preventDefault();
+        const patient = getSelectedPatient();
+        const med = patient.medications.find((m) => m.id === state.modalMedId);
+        if (!med) return;
+
+        const status = document.getElementById("mar-action-status").value;
+        const time = document.getElementById("mar-admin-time").value.trim() || formatNowTimestamp();
+        const clinician = document.getElementById("mar-clinician-name").value.trim() || state.activeClinician;
+        const endorsed = document.getElementById("mar-en-endorsed").checked;
+        const coSign = document.getElementById("mar-cosign-name").value.trim();
+        const site = document.getElementById("mar-site-select").value;
+        const notes = document.getElementById("mar-notes").value.trim();
+
+        med.history = med.history || [];
+        med.history.push({
+          time,
+          status,
+          site,
+          clinician,
+          regId: state.activeClinicianReg,
+          endorsed,
+          coSign,
+          notes
+        });
+
+        med.status = status;
+        savePatients();
+        closeMarModal();
+        renderPersistentPatientHeader(patient);
+        renderActiveChartTab(patient);
+        renderWardKpis();
+        showToast(`MAR signed: ${med.name} (${med.route}) -> ${status} by ${clinician}.`, status === "Given" ? "success" : "warn");
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. TAB 2: ADMISSION NOTE & MULTIDISCIPLINARY PROGRESS NOTES
+      // -----------------------------------------------------------------------
+      function renderNotesTab(container, patient) {
+        const adm = patient.admissionSummary;
+        container.innerHTML = `
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Admission Note Panel -->
+            <div class="xl:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3 self-start">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">Admission Clerking</span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Admission Note</h2>
+                  <p class="text-xs text-slate-500 font-mono-num">
+                    ${escapeHtml(adm.admittingClinician)} • ${escapeHtml(adm.timestamp)}
+                  </p>
+                </div>
+                <button type="button" id="btn-edit-admission" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">
+                  Edit / Update
+                </button>
+              </div>
+
+              <div id="adm-view-box" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div><span class="font-bold text-slate-900">Presenting Complaint:</span> ${escapeHtml(adm.presentingComplaint)}</div>
+                <div><span class="font-bold text-slate-900">Admission History:</span> ${escapeHtml(adm.admissionHistory)}</div>
+                <div><span class="font-bold text-slate-900">Allergies:</span> ${escapeHtml(patient.allergies.join("; "))}</div>
+                <div><span class="font-bold text-slate-900">Baseline Status:</span> ${escapeHtml(adm.baselineStatus)}</div>
+                <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-200">
+                  <span class="font-bold text-[#9E0922] block mb-0.5">Admission Care Plan:</span>
+                  <span class="text-slate-800 whitespace-pre-line">${escapeHtml(adm.plan)}</span>
+                </div>
+              </div>
+
+              <form id="adm-edit-form" class="hidden space-y-2.5 text-xs">
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Presenting Complaint</label>
+                  <input type="text" id="adm-edit-pc" value="${escapeHtml(adm.presentingComplaint)}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Admission History</label>
+                  <textarea id="adm-edit-hist" rows="3" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">${escapeHtml(adm.admissionHistory)}</textarea>
+                </div>
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Baseline Status</label>
+                  <input type="text" id="adm-edit-base" value="${escapeHtml(adm.baselineStatus)}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="font-bold text-slate-700 block mb-1">Admission Care Plan</label>
+                  <textarea id="adm-edit-plan" rows="3" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">${escapeHtml(adm.plan)}</textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                  <button type="button" id="adm-cancel-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold cursor-pointer">Cancel</button>
+                  <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#E4002B] text-white font-bold hover:bg-[#9E0922] cursor-pointer">Save Admission Note</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Write Progress Note + Chronological Feed -->
+            <div class="xl:col-span-7 space-y-4">
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Write Health / Allied Health Progress Note</h3>
+                <form id="progress-note-form" class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Discipline / Role</label>
+                      <select id="pn-discipline" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none">
+                        <option value="Enrolled Nurse">Enrolled Nurse (EN)</option>
+                        <option value="Registered Nurse">Registered Nurse (RN)</option>
+                        <option value="Medical">Medical Officer</option>
+                        <option value="Physiotherapy">Physiotherapy (Allied Health)</option>
+                        <option value="Occupational Therapy">Occupational Therapy (Allied Health)</option>
+                        <option value="Speech Pathology">Speech Pathology (Allied Health)</option>
+                        <option value="Dietetics">Dietetics (Allied Health)</option>
+                        <option value="Social Work">Social Work (Allied Health)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Note Category</label>
+                      <select id="pn-category" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none">
+                        <option value="Routine Review">Routine Review</option>
+                        <option value="Ward Round">Ward Round</option>
+                        <option value="Allied Health Assessment">Allied Health Assessment</option>
+                        <option value="Clinical Escalation / Handover">Clinical Escalation / Handover</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Clinician</label>
+                      <input type="text" id="pn-author" value="${escapeHtml(state.activeClinician)}" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Progress Note Entry</label>
+                    <textarea id="pn-content" rows="3" required placeholder="Document clinical observations, allied health intervention, tolerance, or plan..." class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#E4002B] focus:outline-none"></textarea>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white shadow-sm cursor-pointer">
+                      Append Progress Note
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-bold text-slate-900">
+                    Progress Notes (${patient.progressNotes.length})
+                  </h3>
+                  <span class="text-xs text-slate-500">Chronological (newest first)</span>
+                </div>
+
+                <div class="space-y-3">
+                  ${[...patient.progressNotes].reverse().map((n) => {
+                    const allied = ["Physiotherapy", "Occupational Therapy", "Speech Pathology", "Dietetics", "Social Work"].includes(n.discipline);
+                    const badge = allied
+                      ? "bg-purple-100 text-purple-900 border-purple-300"
+                      : n.discipline === "Medical"
+                        ? "bg-sky-100 text-sky-900 border-sky-300"
+                        : "bg-rose-100 text-[#9E0922] border-rose-300";
+                    return `
+                      <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badge}">${escapeHtml(n.discipline)}</span>
+                            <span class="text-xs font-semibold text-slate-700">${escapeHtml(n.category)}</span>
+                          </div>
+                          <span class="font-mono-num text-xs text-slate-500">${escapeHtml(n.timestamp)}</span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-800">Author: ${escapeHtml(n.author)}</div>
+                        <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed pt-0.5">${escapeHtml(n.content)}</p>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btn-edit-admission").addEventListener("click", () => {
+          document.getElementById("adm-view-box").classList.add("hidden");
+          document.getElementById("adm-edit-form").classList.remove("hidden");
+        });
+        document.getElementById("adm-cancel-btn").addEventListener("click", () => {
+          document.getElementById("adm-edit-form").classList.add("hidden");
+          document.getElementById("adm-view-box").classList.remove("hidden");
+        });
+        document.getElementById("adm-edit-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          patient.admissionSummary.presentingComplaint = document.getElementById("adm-edit-pc").value.trim();
+          patient.admissionSummary.admissionHistory = document.getElementById("adm-edit-hist").value.trim();
+          patient.admissionSummary.baselineStatus = document.getElementById("adm-edit-base").value.trim();
+          patient.admissionSummary.plan = document.getElementById("adm-edit-plan").value.trim();
+          patient.admissionSummary.timestamp = `${formatNowTimestamp()} (Updated)`;
+          savePatients();
+          renderActiveChartTab(patient);
+          showToast("Admission note updated.");
+        });
+
+        document.getElementById("progress-note-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const discipline = document.getElementById("pn-discipline").value;
+          const category = document.getElementById("pn-category").value;
+          const author = document.getElementById("pn-author").value.trim() || state.activeClinician;
+          const content = document.getElementById("pn-content").value.trim();
+          if (!content) return;
+
+          patient.progressNotes.push({
+            id: `${patient.id}-PN-${Date.now()}`,
+            discipline,
+            category,
+            author,
+            timestamp: formatNowTimestamp(),
+            content
+          });
+          savePatients();
+          renderActiveChartTab(patient);
+          renderWardKpis();
+          showToast(`${discipline} progress note appended.`);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. TAB 3: VITAL SIGNS & BLOOD GLUCOSE LEVEL (BSL) ENTRY
+      // -----------------------------------------------------------------------
+      function renderVitalsBslTab(container, patient) {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Vital Signs Entry & Table -->
+            <div class="xl:col-span-7 space-y-4">
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Enter Vital Signs</h2>
+                <form id="vitals-entry-form" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">HR (bpm)</label>
+                    <input type="number" id="v-hr" required min="25" max="240" value="78" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">BP Systolic</label>
+                    <input type="number" id="v-sbp" required min="50" max="280" value="126" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">BP Diastolic</label>
+                    <input type="number" id="v-dbp" required min="30" max="180" value="76" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">RR (/min)</label>
+                    <input type="number" id="v-rr" required min="4" max="60" value="16" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">SpO2 (%)</label>
+                    <input type="number" id="v-spo2" required min="50" max="100" value="98" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">O2 Therapy</label>
+                    <input type="text" id="v-o2" value="Room Air" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Temp (°C)</label>
+                    <input type="number" step="0.1" id="v-temp" required min="32" max="42" value="36.8" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pain (0–10)</label>
+                    <input type="number" id="v-pain" required min="0" max="10" value="0" class="w-full px-2.5 py-1.5 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                  <div class="col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">AVPU</label>
+                    <select id="v-avpu" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+                      <option value="Alert">Alert</option>
+                      <option value="Voice">Voice</option>
+                      <option value="Pain">Pain</option>
+                      <option value="Unresponsive">Unresponsive</option>
+                    </select>
+                  </div>
+                  <div class="col-span-2 flex items-end">
+                    <button type="submit" class="w-full py-2 px-4 rounded-lg text-xs sm:text-sm font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white shadow-sm cursor-pointer">
+                      Record Vital Signs
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-900">
+                  Recent Vital Signs
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                        <th class="py-2.5 px-3">Time</th>
+                        <th class="py-2.5 px-3">HR</th>
+                        <th class="py-2.5 px-3">BP</th>
+                        <th class="py-2.5 px-3">RR</th>
+                        <th class="py-2.5 px-3">SpO2 / O2</th>
+                        <th class="py-2.5 px-3">Temp</th>
+                        <th class="py-2.5 px-3">Flags</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-mono-num">
+                      ${[...patient.vitals].reverse().map((v) => {
+                        const flags = flagVitalsRow(v);
+                        return `
+                          <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(v.time)}</td>
+                            <td class="py-2.5 px-3 font-bold text-slate-900">${v.hr}</td>
+                            <td class="py-2.5 px-3 font-bold text-slate-900">${v.sbp}/${v.dbp}</td>
+                            <td class="py-2.5 px-3 text-slate-800">${v.rr}</td>
+                            <td class="py-2.5 px-3 text-slate-800">${v.spo2}% <span class="font-sans text-[11px] text-slate-500">(${escapeHtml(v.o2)})</span></td>
+                            <td class="py-2.5 px-3 text-slate-800">${Number(v.temp).toFixed(1)}°C</td>
+                            <td class="py-2.5 px-3 font-sans">
+                              ${
+                                flags.length
+                                  ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-900">Flag: ${escapeHtml(flags.join(", "))}</span>`
+                                  : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900">Within Range</span>`
+                              }
+                            </td>
+                          </tr>
+                        `;
+                      }).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- BSL Entry & History -->
+            <div class="xl:col-span-5 space-y-4">
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-3">Enter Blood Glucose (BSL)</h2>
+                <form id="bsl-entry-form" class="space-y-3 text-xs sm:text-sm">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">BSL (mmol/L)</label>
+                      <input type="number" step="0.1" id="b-mmol" required min="1.0" max="40.0" placeholder="e.g., 6.8 or 14.2" class="w-full px-3 py-2 font-mono-num border border-slate-300 rounded-lg" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-slate-700 mb-1">Timing / Context</label>
+                      <select id="b-context" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                        <option value="Fasting">Fasting</option>
+                        <option value="Pre-Breakfast">Pre-Breakfast</option>
+                        <option value="Pre-Lunch">Pre-Lunch</option>
+                        <option value="Post-Lunch">Post-Lunch</option>
+                        <option value="Pre-Dinner">Pre-Dinner</option>
+                        <option value="Bedtime">Bedtime</option>
+                        <option value="Ad-hoc / Symptomatic">Ad-hoc / Symptomatic</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Action / Insulin / Hypo Treatment</label>
+                    <input type="text" id="b-action" placeholder="e.g., Routine check; or SC insulin; or 15g fast carb..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+                  </div>
+                  <button type="submit" class="w-full py-2 px-4 rounded-lg text-xs sm:text-sm font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white shadow-sm cursor-pointer">
+                    Log BSL Reading
+                  </button>
+                </form>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-2.5">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">
+                  Blood Glucose History (mmol/L)
+                </h3>
+                <div class="space-y-2">
+                  ${[...patient.bslLogs].reverse().map((b) => {
+                    const cls = classifyBsl(b.mmol);
+                    return `
+                      <div class="p-3 rounded-xl border ${cls.card} text-xs space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono-num text-base font-extrabold">${Number(b.mmol).toFixed(1)} mmol/L</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${cls.badge}">${escapeHtml(cls.label)}</span>
+                          </div>
+                          <span class="font-mono-num text-slate-600">${escapeHtml(b.time)}</span>
+                        </div>
+                        <div class="font-semibold">Context: ${escapeHtml(b.context)}</div>
+                        ${b.action ? `<div class="text-slate-700">${escapeHtml(b.action)}</div>` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("vitals-entry-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const v = {
+            time: formatNowTimestamp(),
+            hr: Number(document.getElementById("v-hr").value),
+            sbp: Number(document.getElementById("v-sbp").value),
+            dbp: Number(document.getElementById("v-dbp").value),
+            rr: Number(document.getElementById("v-rr").value),
+            spo2: Number(document.getElementById("v-spo2").value),
+            o2: document.getElementById("v-o2").value.trim() || "Room Air",
+            temp: Number(document.getElementById("v-temp").value),
+            pain: Number(document.getElementById("v-pain").value),
+            avpu: document.getElementById("v-avpu").value
+          };
+          patient.vitals.push(v);
+          savePatients();
+          renderPersistentPatientHeader(patient);
+          renderActiveChartTab(patient);
+          renderWardCensus();
+          const flags = flagVitalsRow(v);
+          showToast(flags.length ? `Vital signs logged with flag(s): ${flags.join(", ")}.` : "Vital signs logged.", flags.length ? "alert" : "success");
+        });
+
+        document.getElementById("bsl-entry-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const mmol = Number(document.getElementById("b-mmol").value);
+          const context = document.getElementById("b-context").value;
+          const action = document.getElementById("b-action").value.trim() || classifyBsl(mmol).label;
+          patient.bslLogs.push({
+            time: formatNowTimestamp(),
+            mmol,
+            context,
+            action
+          });
+          if (mmol < 4.0 || mmol > 10.0) patient.bslAlert = true;
+          savePatients();
+          renderPersistentPatientHeader(patient);
+          renderActiveChartTab(patient);
+          renderWardCensus();
+          showToast(`BSL ${mmol.toFixed(1)} mmol/L logged.`, mmol < 4.0 || mmol > 15.0 ? "alert" : mmol > 10.0 ? "warn" : "success");
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. TAB 4: ADL ASSESSMENTS & FALLS RISK ASSESSMENTS
+      // -----------------------------------------------------------------------
+      function renderAssessmentsTab(container, patient) {
+        const adl = patient.adl;
+        const fr = patient.fallsRisk;
+        const levels = ["Independent", "Supervision", "Assist x1", "Assist x2", "Dependent"];
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- ADL Assessment & Update -->
+            <div class="xl:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div class="border-b border-slate-100 pb-3">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">Functional Independence</span>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">ADL Assessment &amp; Update</h2>
+                <p class="text-xs text-slate-500 font-mono-num">
+                  Updated: ${escapeHtml(adl.updatedAt)} • ${escapeHtml(adl.assessor)}
+                </p>
+              </div>
+
+              <form id="adl-update-form" class="space-y-3 text-xs sm:text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${selectField("Mobility / Gait", "adl-mob", adl.mobility, [...levels, "Supervision (4WW)", "Assist x1 (4WW)"])}
+                  ${selectField("Transfers", "adl-trans", adl.transfers, levels)}
+                  ${selectField("Bathing / Shower", "adl-bath", adl.bathing, levels)}
+                  ${selectField("Dressing", "adl-dress", adl.dressing, levels)}
+                  ${selectField("Toileting", "adl-toilet", adl.toileting, levels)}
+                  ${selectField("Feeding", "adl-feed", adl.feeding, levels)}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Continence</label>
+                    <input type="text" id="adl-cont" value="${escapeHtml(adl.continence)}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mobility Aid / Equipment</label>
+                    <input type="text" id="adl-aid" value="${escapeHtml(adl.aid)}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ADL Summary &amp; Care Notes</label>
+                  <textarea id="adl-notes" rows="2" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">${escapeHtml(adl.notes)}</textarea>
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white shadow-sm cursor-pointer">
+                    Save ADL Update
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Falls Risk Assessment -->
+            <div class="xl:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div class="border-b border-slate-100 pb-3 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E]">Patient Safety</span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Falls Risk Assessment</h2>
+                  <p class="text-xs text-slate-500 font-mono-num">
+                    Updated: ${escapeHtml(fr.updatedAt)} • ${escapeHtml(fr.assessor)}
+                  </p>
+                </div>
+                <div>${getFallsBadge(fr.level)}</div>
+              </div>
+
+              <form id="falls-update-form" class="space-y-3 text-xs sm:text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Falls Risk Level</label>
+                    <select id="fr-level" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-bold">
+                      <option value="Low" ${fr.level === "Low" ? "selected" : ""}>Low Risk</option>
+                      <option value="Moderate" ${fr.level === "Moderate" ? "selected" : ""}>Moderate Risk</option>
+                      <option value="High" ${fr.level === "High" ? "selected" : ""}>High Risk</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Falls Risk Score</label>
+                    <input type="number" id="fr-score" min="0" max="30" value="${fr.score}" class="w-full px-3 py-2 font-mono-num border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">History of Falls</label>
+                    <input type="text" id="fr-hist" value="${escapeHtml(fr.historyOfFalls || "")}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cognition / Medications</label>
+                    <input type="text" id="fr-cog" value="${escapeHtml(fr.cognitionMedications || "")}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Risk Factors (comma-separated)</label>
+                  <input type="text" id="fr-factors" value="${escapeHtml(fr.factors.join(", "))}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Falls Prevention Actions</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${[
+                      "Bed in lowest position",
+                      "Call bell within reach",
+                      "Non-slip footwear",
+                      "Falls alert wristband & bed sign",
+                      "Supervision to bathroom",
+                      "Clear floor path / assistive aid ready"
+                    ].map((act) => {
+                      const checked = fr.interventions.some((x) => x.toLowerCase().includes(act.toLowerCase().slice(0, 12)));
+                      return `
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs cursor-pointer">
+                          <input type="checkbox" value="${escapeHtml(act)}" ${checked ? "checked" : ""} class="fr-action-cb rounded text-[#E4002B]" />
+                          <span>${escapeHtml(act)}</span>
+                        </label>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#E4002B] hover:bg-[#9E0922] text-white shadow-sm cursor-pointer">
+                    Save Falls Risk Assessment
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+
+        function selectField(label, id, current, options) {
+          const list = options.includes(current) ? options : [current, ...options];
+          return `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">${escapeHtml(label)}</label>
+              <select id="${escapeHtml(id)}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+                ${list.map((o) => `<option value="${escapeHtml(o)}" ${o === current ? "selected" : ""}>${escapeHtml(o)}</option>`).join("")}
+              </select>
+            </div>
+          `;
+        }
+
+        document.getElementById("adl-update-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          patient.adl = {
+            ...patient.adl,
+            mobility: document.getElementById("adl-mob").value,
+            transfers: document.getElementById("adl-trans").value,
+            bathing: document.getElementById("adl-bath").value,
+            dressing: document.getElementById("adl-dress").value,
+            toileting: document.getElementById("adl-toilet").value,
+            feeding: document.getElementById("adl-feed").value,
+            continence: document.getElementById("adl-cont").value.trim(),
+            aid: document.getElementById("adl-aid").value.trim(),
+            notes: document.getElementById("adl-notes").value.trim(),
+            updatedAt: formatNowTimestamp(),
+            assessor: state.activeClinician
+          };
+          savePatients();
+          renderPersistentPatientHeader(patient);
+          renderActiveChartTab(patient);
+          renderWardCensus();
+          showToast("ADL assessment saved.");
+        });
+
+        document.getElementById("falls-update-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const level = document.getElementById("fr-level").value;
+          const score = Number(document.getElementById("fr-score").value);
+          const factorsRaw = document.getElementById("fr-factors").value.trim();
+          const factors = factorsRaw ? factorsRaw.split(",").map((s) => s.trim()).filter(Boolean) : [];
+          const interventions = Array.from(document.querySelectorAll(".fr-action-cb:checked")).map((cb) => cb.value);
+
+          patient.fallsRisk = {
+            level,
+            score,
+            historyOfFalls: document.getElementById("fr-hist").value.trim(),
+            cognitionMedications: document.getElementById("fr-cog").value.trim(),
+            factors,
+            interventions,
+            updatedAt: formatNowTimestamp(),
+            assessor: state.activeClinician
+          };
+          savePatients();
+          renderPersistentPatientHeader(patient);
+          renderActiveChartTab(patient);
+          renderWardCensus();
+          showToast(`Falls risk updated to ${level} (Score ${score}).`, level === "High" ? "alert" : "success");
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. GLOBAL CLINICIAN SYNC & EVENT WIRING
+      // -----------------------------------------------------------------------
+      function syncClinicianHeader() {
+        const sel = document.getElementById("active-clinician-select");
+        const badge = document.getElementById("header-endorsement-badge");
+        const regInput = document.getElementById("active-clinician-reg");
+        if (!sel || !badge) return;
+
+        const opt = sel.options[sel.selectedIndex];
+        state.activeClinician = sel.value;
+        state.activeClinicianRole = opt ? opt.getAttribute("data-role") : "EN";
+        state.activeClinicianEndorsed = opt ? opt.getAttribute("data-endorsed") === "true" : true;
+        if (opt && regInput) {
+          const defaultReg = opt.getAttribute("data-reg");
+          if (defaultReg) {
+            regInput.value = defaultReg;
+            state.activeClinicianReg = defaultReg;
+          }
+        }
+
+        if (state.activeClinicianRole === "EN") {
+          badge.textContent = state.activeClinicianEndorsed ? "Medication Endorsed EN" : "General EN — Co-Sign Req";
+          badge.className = state.activeClinicianEndorsed
+            ? "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-200 border border-emerald-400/50"
+            : "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/50";
+        } else {
+          badge.textContent = state.activeClinicianRole;
+          badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-[#E4002B] text-white";
+        }
+      }
+
+      function attachEvents() {
+        document.getElementById("nav-census").addEventListener("click", () => setView("census"));
+        document.getElementById("nav-chart").addEventListener("click", () => setView("chart"));
+        document.getElementById("btn-back-to-census").addEventListener("click", () => setView("census"));
+
+        document.getElementById("quick-bed-switcher").addEventListener("change", (e) => {
+          openPatientChart(e.target.value);
+        });
+
+        document.getElementById("active-clinician-select").addEventListener("change", () => {
+          syncClinicianHeader();
+          showToast(`Active clinician: ${state.activeClinician}`);
+        });
+
+        document.getElementById("active-clinician-reg").addEventListener("input", (e) => {
+          state.activeClinicianReg = e.target.value.trim();
+        });
+
+        document.getElementById("census-search").addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          renderWardCensus();
+        });
+
+        document.querySelectorAll(".census-filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.censusFilter = btn.getAttribute("data-filter");
+            updateFilterButtons();
+            renderWardCensus();
+          });
+        });
+
+        document.querySelectorAll(".chart-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeChartTab = btn.getAttribute("data-tab");
+            updateChartTabButtons();
+            renderActiveChartTab(getSelectedPatient());
+          });
+        });
+
+        document.getElementById("mar-modal-close").addEventListener("click", closeMarModal);
+        document.getElementById("mar-cancel-btn").addEventListener("click", closeMarModal);
+        document.getElementById("mar-signoff-form").addEventListener("submit", handleMarModalSubmit);
+
+        document.getElementById("btn-reset-demo").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.patients = createInitialPatients();
+          savePatients();
+          if (state.currentView === "census") renderWardCensus();
+          else renderPatientChart();
+          showToast("Swinburne Ward 4B (W01–W20) reset to initial simulation state.", "warn");
+        });
+
+        const clockEl = document.getElementById("live-clock");
+        const tick = () => {
+          if (clockEl) clockEl.textContent = `Ward Clock: ${formatNowTimestamp()}`;
+        };
+        tick();
+        setInterval(tick, 30000);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        attachEvents();
+        syncClinicianHeader();
+        renderWardCensus();
+      });
+    })();
+  </script>
+</body>
+</html>
